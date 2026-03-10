@@ -6,6 +6,8 @@ is escaped with html.escape() to prevent XSS.
 
 import html
 
+import i18n
+
 
 def _escape(text):
     """Escape text for safe HTML rendering."""
@@ -14,7 +16,7 @@ def _escape(text):
     return html.escape(str(text))
 
 
-def _movie_card(movie, compact=False):
+def _movie_card(movie, compact=False, lang='en'):
     """Render a single movie card as an HTML string.
 
     Parameters
@@ -25,7 +27,10 @@ def _movie_card(movie, compact=False):
     compact : bool
         If True, render a smaller card suitable for the recommendations
         section.
+    lang : str
+        Language code for translations.
     """
+    t = i18n.get_translations(lang)
     title = _escape(movie.get("title", ""))
     director = _escape(movie.get("director", ""))
     year = _escape(str(movie.get("year", "")))
@@ -39,11 +44,13 @@ def _movie_card(movie, compact=False):
 
     star_display = f'<span class="rating">&#9733; {rating}/10</span>'
 
+    directed_by_text = t['directed_by'].format(director=director)
+
     if compact:
         return (
             f'<div class="movie-card compact">'
             f'<h4 class="movie-title">{title} <span class="movie-year">({year})</span></h4>'
-            f'<p class="movie-director">Directed by {director}</p>'
+            f'<p class="movie-director">{directed_by_text}</p>'
             f'<div class="genre-list">{genre_badges}</div>'
             f'{star_display}'
             f'</div>'
@@ -52,7 +59,7 @@ def _movie_card(movie, compact=False):
     return (
         f'<div class="movie-card">'
         f'<h3 class="movie-title">{title} <span class="movie-year">({year})</span></h3>'
-        f'<p class="movie-director">Directed by {director}</p>'
+        f'<p class="movie-director">{directed_by_text}</p>'
         f'<div class="genre-list">{genre_badges}</div>'
         f'{star_display}'
         f'<p class="movie-desc">{description}</p>'
@@ -60,7 +67,7 @@ def _movie_card(movie, compact=False):
     )
 
 
-def render_layout(title, content):
+def render_layout(title, content, lang='en'):
     """Wrap *content* in a full HTML page with navigation, CSS, and footer.
 
     Parameters
@@ -69,14 +76,30 @@ def render_layout(title, content):
         The page <title>.
     content : str
         Raw HTML to place inside the <main> element.
+    lang : str
+        Language code for translations.
     """
+    t = i18n.get_translations(lang)
     safe_title = _escape(title)
+    brand = _escape(t['site_title'])
+    nav_home = _escape(t['nav_home'])
+    nav_about = _escape(t['nav_about'])
+    footer = t['footer_text']
+
+    lang_switcher_parts = []
+    for code, name in i18n.SUPPORTED_LANGUAGES.items():
+        label = code.upper()
+        lang_switcher_parts.append(
+            f'<a href="?lang={code}" class="lang-link">{label}</a>'
+        )
+    lang_switcher = ' | '.join(lang_switcher_parts)
+
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{safe_title} - Movie Recommender</title>
+<title>{safe_title} - {brand}</title>
 <style>
 *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
 body {{
@@ -109,6 +132,14 @@ nav .nav-links a {{
     font-size: 0.95rem;
 }}
 nav .nav-links a:hover {{ color: #e94560; }}
+nav .lang-switcher {{
+    margin-left: auto;
+    font-size: 0.85rem;
+}}
+nav .lang-switcher a {{
+    color: #e0e0e0;
+}}
+nav .lang-switcher a:hover {{ color: #e94560; }}
 main {{
     flex: 1;
     max-width: 960px;
@@ -231,22 +262,23 @@ footer {{
 </head>
 <body>
 <nav>
-    <span class="brand">&#127902; Movie Recommender</span>
+    <span class="brand">&#127902; {brand}</span>
     <div class="nav-links">
-        <a href="/">Home</a>
-        <a href="/about">About</a>
+        <a href="/?lang={lang}">{nav_home}</a>
+        <a href="/about?lang={lang}">{nav_about}</a>
     </div>
+    <div class="lang-switcher">{lang_switcher}</div>
 </nav>
 <main>
 {content}
 </main>
-<footer>Movie Recommender &copy; 2024</footer>
+<footer>{footer}</footer>
 </body>
 </html>"""
 
 
 def render_home(query=None, search_type=None, results=None,
-                recommendations=None, error=None):
+                recommendations=None, error=None, lang='en'):
     """Render the home page with an optional search form and results.
 
     Parameters
@@ -261,7 +293,11 @@ def render_home(query=None, search_type=None, results=None,
         List of recommended movie dicts.
     error : str or None
         An error/info message to display.
+    lang : str
+        Language code for translations.
     """
+    t = i18n.get_translations(lang)
+
     if search_type is None:
         search_type = "title"
 
@@ -269,19 +305,26 @@ def render_home(query=None, search_type=None, results=None,
     title_checked = "checked" if search_type != "director" else ""
     director_checked = "checked" if search_type == "director" else ""
 
+    site_title = _escape(t['site_title'])
+    placeholder = _escape(t['search_placeholder'])
+    type_title = _escape(t['search_type_title'])
+    type_director = _escape(t['search_type_director'])
+    search_button = _escape(t['search_button'])
+
     parts = []
 
-    parts.append('<h1 style="text-align:center; margin-bottom:1.5rem;">&#127916; Movie Recommender</h1>')
+    parts.append(f'<h1 style="text-align:center; margin-bottom:1.5rem;">&#127916; {site_title}</h1>')
 
-    # Search form
+    # Search form -- include hidden lang field so language persists through search
     parts.append(
         f'<form class="search-form" action="/recommend" method="get">'
-        f'<input type="text" name="query" placeholder="Enter a movie title or director name..." value="{safe_query}">'
+        f'<input type="hidden" name="lang" value="{lang}">'
+        f'<input type="text" name="query" placeholder="{placeholder}" value="{safe_query}">'
         f'<div class="radio-group">'
-        f'<label><input type="radio" name="search_type" value="title" {title_checked}> Movie Title</label>'
-        f'<label><input type="radio" name="search_type" value="director" {director_checked}> Director Name</label>'
+        f'<label><input type="radio" name="search_type" value="title" {title_checked}> {type_title}</label>'
+        f'<label><input type="radio" name="search_type" value="director" {director_checked}> {type_director}</label>'
         f'</div>'
-        f'<button type="submit">Search</button>'
+        f'<button type="submit">{search_button}</button>'
         f'</form>'
     )
 
@@ -289,56 +332,57 @@ def render_home(query=None, search_type=None, results=None,
         parts.append(f'<div class="error-msg">{_escape(error)}</div>')
 
     if results:
-        parts.append(f'<h2 class="section-heading">Search Results ({len(results)})</h2>')
+        heading = _escape(t['search_results'].format(count=len(results)))
+        parts.append(f'<h2 class="section-heading">{heading}</h2>')
         for movie in results:
-            parts.append(_movie_card(movie))
+            parts.append(_movie_card(movie, lang=lang))
 
     if recommendations:
-        parts.append('<h2 class="section-heading">You might also enjoy</h2>')
+        rec_heading = _escape(t['recommendations_heading'])
+        parts.append(f'<h2 class="section-heading">{rec_heading}</h2>')
         for movie in recommendations:
-            parts.append(_movie_card(movie, compact=True))
+            parts.append(_movie_card(movie, compact=True, lang=lang))
 
     if not query and not error:
+        welcome = _escape(t['welcome_message'])
         parts.append(
-            '<p class="welcome">Search for a movie by title or find films '
-            'by your favorite director.</p>'
+            f'<p class="welcome">{welcome}</p>'
         )
 
     content = "\n".join(parts)
-    return render_layout("Home", content)
+    return render_layout(t['nav_home'], content, lang=lang)
 
 
-def render_about():
+def render_about(lang='en'):
     """Render the About page."""
-    content = """
-<h1 style="margin-bottom:1rem;">About Movie Recommender</h1>
+    t = i18n.get_translations(lang)
+    about_title = _escape(t['about_title'])
+    what_title = _escape(t['about_what_title'])
+    what_desc = _escape(t['about_what_desc'])
+    how_title = _escape(t['about_how_title'])
+    how_desc = _escape(t['about_how_desc'])
+    dataset_title = _escape(t['about_dataset_title'])
+    dataset_desc = _escape(t['about_dataset_desc'])
+
+    content = f"""
+<h1 style="margin-bottom:1rem;">{about_title}</h1>
 <div class="movie-card">
-<h3 class="movie-title">What is this?</h3>
+<h3 class="movie-title">{what_title}</h3>
 <p class="movie-desc">
-Movie Recommender is a lightweight web application that helps you discover
-films you might enjoy. Search by movie title to find matching movies and
-get recommendations for similar films, or search by director name to explore
-a director's filmography along with suggestions from other filmmakers who
-work in similar genres.
+{what_desc}
 </p>
 </div>
 <div class="movie-card">
-<h3 class="movie-title">How do recommendations work?</h3>
+<h3 class="movie-title">{how_title}</h3>
 <p class="movie-desc">
-Recommendations are generated by analyzing the genres of your search results.
-Movies that share the most genres with your results are ranked highest.
-For director searches, recommendations come from other directors who work in
-similar genres, so you always discover something new.
+{how_desc}
 </p>
 </div>
 <div class="movie-card">
-<h3 class="movie-title">The dataset</h3>
+<h3 class="movie-title">{dataset_title}</h3>
 <p class="movie-desc">
-The application includes a curated, built-in dataset of 55 movies spanning
-multiple genres, decades, and acclaimed directors. No external API calls or
-database connections are needed -- everything runs locally using only the
-Python standard library.
+{dataset_desc}
 </p>
 </div>
 """
-    return render_layout("About", content)
+    return render_layout(t['nav_about'], content, lang=lang)

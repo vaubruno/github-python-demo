@@ -78,3 +78,74 @@ def test_404(server):
     with pytest.raises(urllib.error.HTTPError) as exc_info:
         urllib.request.urlopen(server + "/nonexistent")
     assert exc_info.value.code == 404
+
+
+# ---- i18n integration tests ----
+
+
+def test_home_page_spanish(server):
+    status, body = _get(server + "/?lang=es")
+    assert status == 200
+    assert "Recomendador de Peliculas" in body
+    assert "Inicio" in body
+    assert "Buscar" in body
+    assert '<html lang="es">' in body
+
+
+def test_home_page_german(server):
+    status, body = _get(server + "/?lang=de")
+    assert status == 200
+    assert "Filmempfehlung" in body
+    assert "Startseite" in body
+    assert "Suchen" in body
+    assert '<html lang="de">' in body
+
+
+def test_search_spanish(server):
+    status, body = _get(
+        server + "/recommend?query=Inception&search_type=title&lang=es"
+    )
+    assert status == 200
+    assert "Inception" in body
+    assert "Resultados de Busqueda" in body
+    assert "Tambien podria disfrutar" in body
+
+
+def test_about_spanish(server):
+    status, body = _get(server + "/about?lang=es")
+    assert status == 200
+    assert "Acerca de Recomendador de Peliculas" in body
+    assert "55 peliculas" in body
+
+
+def test_language_switcher_present(server):
+    status, body = _get(server + "/")
+    assert status == 200
+    assert "lang-switcher" in body
+    assert "?lang=en" in body
+    assert "?lang=es" in body
+    assert "?lang=de" in body
+
+
+def test_invalid_lang_defaults_to_english(server):
+    status, body = _get(server + "/?lang=xx")
+    assert status == 200
+    assert "Movie Recommender" in body
+    assert '<html lang="en">' in body
+
+
+def test_nav_links_preserve_language(server):
+    status, body = _get(server + "/?lang=es")
+    assert status == 200
+    assert '/?lang=es' in body
+    assert '/about?lang=es' in body
+
+
+def test_404_with_language(server):
+    try:
+        urllib.request.urlopen(server + "/nonexistent?lang=es")
+    except urllib.error.HTTPError as e:
+        assert e.code == 404
+        body = e.read().decode("utf-8")
+        assert "Pagina No Encontrada" in body
+        assert "Volver a la pagina de inicio" in body

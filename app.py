@@ -6,6 +6,7 @@ Uses only the Python standard library (http.server, urllib.parse).
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
+import i18n
 import recommender
 import templates
 
@@ -17,32 +18,34 @@ class MovieRequestHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         params = parse_qs(parsed.query)
+        lang = i18n.get_lang_from_params(params)
 
         if path == "/":
-            self._serve_home()
+            self._serve_home(lang)
         elif path == "/about":
-            self._serve_about()
+            self._serve_about(lang)
         elif path == "/recommend":
-            self._serve_recommend(params)
+            self._serve_recommend(params, lang)
         else:
-            self._serve_404()
+            self._serve_404(lang)
 
     # ---- route handlers ----
 
-    def _serve_home(self):
-        html = templates.render_home()
+    def _serve_home(self, lang):
+        html = templates.render_home(lang=lang)
         self._send_html(html)
 
-    def _serve_about(self):
-        html = templates.render_about()
+    def _serve_about(self, lang):
+        html = templates.render_about(lang=lang)
         self._send_html(html)
 
-    def _serve_recommend(self, params):
+    def _serve_recommend(self, params, lang):
+        t = i18n.get_translations(lang)
         query = params.get("query", [""])[0].strip()
         search_type = params.get("search_type", ["title"])[0]
 
         if not query:
-            html = templates.render_home(error="Please enter a search term.")
+            html = templates.render_home(error=t['error_empty_query'], lang=lang)
             self._send_html(html)
             return
 
@@ -55,7 +58,8 @@ class MovieRequestHandler(BaseHTTPRequestHandler):
             html = templates.render_home(
                 query=query,
                 search_type=search_type,
-                error=f"No movies found matching '{query}'.",
+                error=t['error_no_results'].format(query=query),
+                lang=lang,
             )
         else:
             html = templates.render_home(
@@ -63,15 +67,20 @@ class MovieRequestHandler(BaseHTTPRequestHandler):
                 search_type=search_type,
                 results=data["results"],
                 recommendations=data["recommendations"],
+                lang=lang,
             )
 
         self._send_html(html)
 
-    def _serve_404(self):
+    def _serve_404(self, lang):
+        t = i18n.get_translations(lang)
+        title = t['page_not_found_title']
+        link_text = t['page_not_found_link']
         html = templates.render_layout(
             "Not Found",
-            "<h1>404 - Page Not Found</h1>"
-            '<p><a href="/">Return to the home page</a></p>',
+            f"<h1>{title}</h1>"
+            f'<p><a href="/?lang={lang}">{link_text}</a></p>',
+            lang=lang,
         )
         self._send_html(html, status=404)
 
