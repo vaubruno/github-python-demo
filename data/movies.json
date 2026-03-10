@@ -1,0 +1,442 @@
+[
+  {
+    "title": "Inception",
+    "director": "Christopher Nolan",
+    "year": 2010,
+    "genres": ["Sci-Fi", "Action", "Thriller"],
+    "description": "A thief who steals corporate secrets through dream-sharing technology is given the task of planting an idea into the mind of a CEO.",
+    "rating": 8.8
+  },
+  {
+    "title": "The Dark Knight",
+    "director": "Christopher Nolan",
+    "year": 2008,
+    "genres": ["Action", "Crime", "Drama"],
+    "description": "Batman faces the Joker, a criminal mastermind who plunges Gotham City into anarchy.",
+    "rating": 9.0
+  },
+  {
+    "title": "Interstellar",
+    "director": "Christopher Nolan",
+    "year": 2014,
+    "genres": ["Sci-Fi", "Drama", "Adventure"],
+    "description": "A team of explorers travels through a wormhole in space to ensure humanity's survival.",
+    "rating": 8.6
+  },
+  {
+    "title": "Memento",
+    "director": "Christopher Nolan",
+    "year": 2000,
+    "genres": ["Mystery", "Thriller"],
+    "description": "A man with short-term memory loss uses notes and tattoos to hunt for his wife's killer.",
+    "rating": 8.4
+  },
+  {
+    "title": "Dunkirk",
+    "director": "Christopher Nolan",
+    "year": 2017,
+    "genres": ["War", "Action", "Drama"],
+    "description": "Allied soldiers from Belgium, the British Empire, and France are surrounded by the German army and evacuated during a fierce battle in World War II.",
+    "rating": 7.8
+  },
+  {
+    "title": "Schindler's List",
+    "director": "Steven Spielberg",
+    "year": 1993,
+    "genres": ["Drama", "War"],
+    "description": "In German-occupied Poland during World War II, industrialist Oskar Schindler gradually becomes concerned for his Jewish workforce.",
+    "rating": 9.0
+  },
+  {
+    "title": "Jurassic Park",
+    "director": "Steven Spielberg",
+    "year": 1993,
+    "genres": ["Sci-Fi", "Adventure", "Action"],
+    "description": "A pragmatic paleontologist visiting an almost complete theme park is tasked with protecting a couple of kids after a power failure causes the park's cloned dinosaurs to run loose.",
+    "rating": 8.2
+  },
+  {
+    "title": "E.T. the Extra-Terrestrial",
+    "director": "Steven Spielberg",
+    "year": 1982,
+    "genres": ["Sci-Fi", "Fantasy", "Drama"],
+    "description": "A troubled child summons the courage to help a friendly alien escape Earth and return to his home world.",
+    "rating": 7.9
+  },
+  {
+    "title": "Saving Private Ryan",
+    "director": "Steven Spielberg",
+    "year": 1998,
+    "genres": ["War", "Drama", "Action"],
+    "description": "Following the Normandy Landings, a group of U.S. soldiers go behind enemy lines to retrieve a paratrooper whose brothers have been killed in action.",
+    "rating": 8.6
+  },
+  {
+    "title": "Jaws",
+    "director": "Steven Spielberg",
+    "year": 1975,
+    "genres": ["Thriller", "Adventure"],
+    "description": "A police chief, a marine scientist, and a fisherman set out to hunt a great white shark that is attacking beachgoers at a summer resort.",
+    "rating": 8.0
+  },
+  {
+    "title": "Pulp Fiction",
+    "director": "Quentin Tarantino",
+    "year": 1994,
+    "genres": ["Crime", "Drama"],
+    "description": "The lives of two mob hitmen, a boxer, a gangster and his wife, and a pair of diner bandits intertwine in four tales of violence and redemption.",
+    "rating": 8.9
+  },
+  {
+    "title": "Kill Bill: Volume 1",
+    "director": "Quentin Tarantino",
+    "year": 2003,
+    "genres": ["Action", "Crime", "Thriller"],
+    "description": "After awakening from a four-year coma, a former assassin wreaks vengeance on the team of killers who betrayed her.",
+    "rating": 8.1
+  },
+  {
+    "title": "Django Unchained",
+    "director": "Quentin Tarantino",
+    "year": 2012,
+    "genres": ["Drama", "Action", "Adventure"],
+    "description": "With the help of a German bounty-hunter, a freed slave sets out to rescue his wife from a brutal plantation owner in Mississippi.",
+    "rating": 8.4
+  },
+  {
+    "title": "Inglourious Basterds",
+    "director": "Quentin Tarantino",
+    "year": 2009,
+    "genres": ["War", "Drama", "Action"],
+    "description": "In Nazi-occupied France during World War II, a plan to assassinate Nazi leaders by a group of Jewish U.S. soldiers coincides with a theatre owner's vengeful plans.",
+    "rating": 8.3
+  },
+  {
+    "title": "Reservoir Dogs",
+    "director": "Quentin Tarantino",
+    "year": 1992,
+    "genres": ["Crime", "Thriller"],
+    "description": "When a simple jewelry heist goes horribly wrong, the surviving criminals begin to suspect that one of them is a police informant.",
+    "rating": 8.3
+  },
+  {
+    "title": "Goodfellas",
+    "director": "Martin Scorsese",
+    "year": 1990,
+    "genres": ["Crime", "Drama"],
+    "description": "The story of Henry Hill and his life in the mob, covering his relationship with his wife Karen and his mob partners.",
+    "rating": 8.7
+  },
+  {
+    "title": "The Departed",
+    "director": "Martin Scorsese",
+    "year": 2006,
+    "genres": ["Crime", "Drama", "Thriller"],
+    "description": "An undercover cop and a mole in the police attempt to identify each other while infiltrating an Irish gang in South Boston.",
+    "rating": 8.5
+  },
+  {
+    "title": "Taxi Driver",
+    "director": "Martin Scorsese",
+    "year": 1976,
+    "genres": ["Crime", "Drama"],
+    "description": "A mentally unstable veteran works as a nighttime taxi driver in New York City, where the perceived decadence and sleaze fuels his unhinged mind.",
+    "rating": 8.2
+  },
+  {
+    "title": "The Wolf of Wall Street",
+    "director": "Martin Scorsese",
+    "year": 2013,
+    "genres": ["Crime", "Drama", "Comedy"],
+    "description": "Based on the true story of Jordan Belfort, from his rise to a wealthy stockbroker living the high life to his fall involving crime, corruption, and the federal government.",
+    "rating": 8.2
+  },
+  {
+    "title": "2001: A Space Odyssey",
+    "director": "Stanley Kubrick",
+    "year": 1968,
+    "genres": ["Sci-Fi", "Mystery", "Adventure"],
+    "description": "After discovering a mysterious artifact buried beneath the lunar surface, a spacecraft is sent to Jupiter to find its origins with the help of the intelligent computer HAL 9000.",
+    "rating": 8.3
+  },
+  {
+    "title": "The Shining",
+    "director": "Stanley Kubrick",
+    "year": 1980,
+    "genres": ["Horror", "Drama"],
+    "description": "A family heads to an isolated hotel for the winter where a sinister presence influences the father into violence.",
+    "rating": 8.4
+  },
+  {
+    "title": "A Clockwork Orange",
+    "director": "Stanley Kubrick",
+    "year": 1971,
+    "genres": ["Crime", "Sci-Fi", "Drama"],
+    "description": "In a dystopian future, a charismatic delinquent is jailed and volunteers for an experimental aversion therapy to gain his freedom.",
+    "rating": 8.3
+  },
+  {
+    "title": "Psycho",
+    "director": "Alfred Hitchcock",
+    "year": 1960,
+    "genres": ["Horror", "Mystery", "Thriller"],
+    "description": "A secretary embezzles money and checks into a remote motel run by a young man under the domination of his mother.",
+    "rating": 8.5
+  },
+  {
+    "title": "Vertigo",
+    "director": "Alfred Hitchcock",
+    "year": 1958,
+    "genres": ["Mystery", "Romance", "Thriller"],
+    "description": "A former police detective juggles his personal demons while investigating a friend's wife who is behaving strangely.",
+    "rating": 8.3
+  },
+  {
+    "title": "Rear Window",
+    "director": "Alfred Hitchcock",
+    "year": 1954,
+    "genres": ["Mystery", "Thriller"],
+    "description": "A wheelchair-bound photographer spies on his neighbors from his apartment window and becomes convinced one of them has committed murder.",
+    "rating": 8.5
+  },
+  {
+    "title": "Spirited Away",
+    "director": "Hayao Miyazaki",
+    "year": 2001,
+    "genres": ["Animation", "Adventure", "Fantasy"],
+    "description": "During her family's move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits.",
+    "rating": 8.6
+  },
+  {
+    "title": "Princess Mononoke",
+    "director": "Hayao Miyazaki",
+    "year": 1997,
+    "genres": ["Animation", "Adventure", "Fantasy"],
+    "description": "On a journey to find the cure for a demon's curse, Ashitaka finds himself in the middle of a war between the forest gods and a mining colony.",
+    "rating": 8.4
+  },
+  {
+    "title": "My Neighbor Totoro",
+    "director": "Hayao Miyazaki",
+    "year": 1988,
+    "genres": ["Animation", "Fantasy", "Comedy"],
+    "description": "When two girls move to the country to be near their ailing mother, they have adventures with the wondrous forest spirits who live nearby.",
+    "rating": 8.2
+  },
+  {
+    "title": "Blade Runner",
+    "director": "Ridley Scott",
+    "year": 1982,
+    "genres": ["Sci-Fi", "Thriller", "Drama"],
+    "description": "A blade runner must pursue and terminate four replicants who stole a ship in space and have returned to Earth to find their creator.",
+    "rating": 8.1
+  },
+  {
+    "title": "Alien",
+    "director": "Ridley Scott",
+    "year": 1979,
+    "genres": ["Sci-Fi", "Horror"],
+    "description": "The crew of a commercial spacecraft encounters a deadly life form after investigating a mysterious signal from an unknown planetoid.",
+    "rating": 8.5
+  },
+  {
+    "title": "Gladiator",
+    "director": "Ridley Scott",
+    "year": 2000,
+    "genres": ["Action", "Drama", "Adventure"],
+    "description": "A former Roman general sets out to exact vengeance against the corrupt emperor who murdered his family and sent him into slavery.",
+    "rating": 8.5
+  },
+  {
+    "title": "Terminator 2: Judgment Day",
+    "director": "James Cameron",
+    "year": 1991,
+    "genres": ["Sci-Fi", "Action"],
+    "description": "A cyborg, identical to the one who failed to kill Sarah Connor, must now protect her teenage son from a more advanced and powerful cyborg.",
+    "rating": 8.6
+  },
+  {
+    "title": "Aliens",
+    "director": "James Cameron",
+    "year": 1986,
+    "genres": ["Sci-Fi", "Action", "Horror"],
+    "description": "Fifty-seven years after surviving an attack by the alien creature, Ellen Ripley is sent back to the same planet to help a group of colonists.",
+    "rating": 8.4
+  },
+  {
+    "title": "Titanic",
+    "director": "James Cameron",
+    "year": 1997,
+    "genres": ["Romance", "Drama"],
+    "description": "A seventeen-year-old aristocrat falls in love with a kind but poor artist aboard the luxurious, ill-fated R.M.S. Titanic.",
+    "rating": 7.9
+  },
+  {
+    "title": "Fight Club",
+    "director": "David Fincher",
+    "year": 1999,
+    "genres": ["Drama", "Thriller"],
+    "description": "An insomniac office worker and a devil-may-care soap maker form an underground fight club that evolves into much more.",
+    "rating": 8.8
+  },
+  {
+    "title": "Se7en",
+    "director": "David Fincher",
+    "year": 1995,
+    "genres": ["Crime", "Mystery", "Thriller"],
+    "description": "Two detectives, a rookie and a veteran, hunt a serial killer who uses the seven deadly sins as his motives.",
+    "rating": 8.6
+  },
+  {
+    "title": "The Social Network",
+    "director": "David Fincher",
+    "year": 2010,
+    "genres": ["Drama"],
+    "description": "As Harvard student Mark Zuckerberg creates the social networking site that would become known as Facebook, he is sued by the twins who claimed he stole their idea.",
+    "rating": 7.8
+  },
+  {
+    "title": "The Lord of the Rings: The Fellowship of the Ring",
+    "director": "Peter Jackson",
+    "year": 2001,
+    "genres": ["Fantasy", "Adventure", "Action"],
+    "description": "A young hobbit, Frodo, who has found the One Ring that belongs to the Dark Lord Sauron, begins his journey with eight companions to Mount Doom to destroy it.",
+    "rating": 8.8
+  },
+  {
+    "title": "The Lord of the Rings: The Return of the King",
+    "director": "Peter Jackson",
+    "year": 2003,
+    "genres": ["Fantasy", "Adventure", "Action"],
+    "description": "Gandalf and Aragorn lead the World of Men against Sauron's army to draw his gaze from Frodo and Sam as they approach Mount Doom with the One Ring.",
+    "rating": 9.0
+  },
+  {
+    "title": "Arrival",
+    "director": "Denis Villeneuve",
+    "year": 2016,
+    "genres": ["Sci-Fi", "Drama", "Mystery"],
+    "description": "A linguist works with the military to communicate with alien lifeforms after twelve mysterious spacecraft appear around the world.",
+    "rating": 7.9
+  },
+  {
+    "title": "Blade Runner 2049",
+    "director": "Denis Villeneuve",
+    "year": 2017,
+    "genres": ["Sci-Fi", "Drama", "Thriller"],
+    "description": "Young Blade Runner K's discovery of a long-buried secret leads him to track down former Blade Runner Rick Deckard, who has been missing for thirty years.",
+    "rating": 8.0
+  },
+  {
+    "title": "Dune",
+    "director": "Denis Villeneuve",
+    "year": 2021,
+    "genres": ["Sci-Fi", "Adventure", "Drama"],
+    "description": "Paul Atreides, a brilliant and gifted young man, must travel to the most dangerous planet in the universe to ensure the future of his family and his people.",
+    "rating": 8.0
+  },
+  {
+    "title": "The Godfather",
+    "director": "Francis Ford Coppola",
+    "year": 1972,
+    "genres": ["Crime", "Drama"],
+    "description": "The aging patriarch of an organized crime dynasty in postwar New York City transfers control of his clandestine empire to his reluctant youngest son.",
+    "rating": 9.2
+  },
+  {
+    "title": "The Godfather Part II",
+    "director": "Francis Ford Coppola",
+    "year": 1974,
+    "genres": ["Crime", "Drama"],
+    "description": "The early life and career of Vito Corleone in 1920s New York City is portrayed, while his son Michael expands and tightens his grip on the family crime syndicate.",
+    "rating": 9.0
+  },
+  {
+    "title": "Apocalypse Now",
+    "director": "Francis Ford Coppola",
+    "year": 1979,
+    "genres": ["War", "Drama"],
+    "description": "A U.S. Army officer serving in Vietnam is tasked with assassinating a renegade Special Forces colonel who sees himself as a god.",
+    "rating": 8.4
+  },
+  {
+    "title": "The Matrix",
+    "director": "Lana Wachowski",
+    "year": 1999,
+    "genres": ["Sci-Fi", "Action"],
+    "description": "A computer hacker learns from mysterious rebels about the true nature of his reality and his role in the war against its controllers.",
+    "rating": 8.7
+  },
+  {
+    "title": "Forrest Gump",
+    "director": "Robert Zemeckis",
+    "year": 1994,
+    "genres": ["Drama", "Romance", "Comedy"],
+    "description": "The presidencies of Kennedy and Johnson, the Vietnam War, Watergate, and other historical events unfold from the perspective of an Alabama man with a low IQ.",
+    "rating": 8.8
+  },
+  {
+    "title": "The Silence of the Lambs",
+    "director": "Jonathan Demme",
+    "year": 1991,
+    "genres": ["Crime", "Thriller", "Horror"],
+    "description": "A young FBI cadet must receive the help of an incarcerated and manipulative cannibal killer to help catch another serial killer.",
+    "rating": 8.6
+  },
+  {
+    "title": "Parasite",
+    "director": "Bong Joon-ho",
+    "year": 2019,
+    "genres": ["Thriller", "Drama", "Comedy"],
+    "description": "Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.",
+    "rating": 8.5
+  },
+  {
+    "title": "The Truman Show",
+    "director": "Peter Weir",
+    "year": 1998,
+    "genres": ["Comedy", "Drama", "Sci-Fi"],
+    "description": "An insurance salesman discovers his whole life is actually a reality TV show.",
+    "rating": 8.2
+  },
+  {
+    "title": "Whiplash",
+    "director": "Damien Chazelle",
+    "year": 2014,
+    "genres": ["Drama", "Music"],
+    "description": "A promising young drummer enrolls at a cutthroat music conservatory where his dreams of greatness are mentored by an instructor who will stop at nothing to realize a student's potential.",
+    "rating": 8.5
+  },
+  {
+    "title": "Mad Max: Fury Road",
+    "director": "George Miller",
+    "year": 2015,
+    "genres": ["Action", "Sci-Fi", "Adventure"],
+    "description": "In a post-apocalyptic wasteland, a woman rebels against a tyrannical ruler in search of her homeland with the aid of a group of female prisoners and a drifter named Max.",
+    "rating": 8.1
+  },
+  {
+    "title": "No Country for Old Men",
+    "director": "Joel Coen",
+    "year": 2007,
+    "genres": ["Crime", "Drama", "Thriller"],
+    "description": "Violence and mayhem ensue after a hunter stumbles upon a drug deal gone wrong and more than two million dollars in cash near the Rio Grande.",
+    "rating": 8.2
+  },
+  {
+    "title": "Pan's Labyrinth",
+    "director": "Guillermo del Toro",
+    "year": 2006,
+    "genres": ["Fantasy", "Drama", "War"],
+    "description": "In the Falangist Spain of 1944, the bookish young stepdaughter of a sadistic army officer escapes into an eerie but captivating fantasy world.",
+    "rating": 8.2
+  },
+  {
+    "title": "Get Out",
+    "director": "Jordan Peele",
+    "year": 2017,
+    "genres": ["Horror", "Mystery", "Thriller"],
+    "description": "A young African-American visits his white girlfriend's parents for the weekend, where his simmering uneasiness about their reception of him eventually reaches a boiling point.",
+    "rating": 7.7
+  }
+]
