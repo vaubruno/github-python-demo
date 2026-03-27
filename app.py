@@ -10,5 +10,9 @@ def home():
 def about():
     return render_template('about.html', title='About')
 
+@app.route('/pacman')
+def pacman():
+    return render_template('pacman.html', title='Pac-Man Game')
+
 if __name__ == '__main__':
     app.run(debug=True)
