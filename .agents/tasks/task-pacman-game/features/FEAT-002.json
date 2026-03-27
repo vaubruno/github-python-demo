@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Integrate the Pac-Man game into the existing Flask app by updating app.py with a new route, adding navigation links to existing templates, and creating a standalone server.py for Flask-free hosting.",
+  "status": "in_progress",
+  "steps": [
+    "Step 1 - Update app.py to add a /pacman route. Add: @app.route('/pacman') def pacman(): return render_template('pacman.html', title='Pac-Man Game'). Place it after the existing /about route, following the same pattern.",
+    "Step 2 - Update templates/index.html to add a Pac-Man link in the nav element. Add <a href=\"/pacman\">Pac-Man</a> after the existing About link.",
+    "Step 3 - Update templates/about.html to add the same Pac-Man link in its nav element.",
+    "Step 4 - Create server.py in the project root. This is a simple Python script using http.server from the standard library to serve files from the current directory on port 8000. It should print a message telling the user to open http://localhost:8000/templates/pacman.html in their browser. Use SimpleHTTPRequestHandler and HTTPServer.",
+    "Step 5 - Verify: start server.py in background, curl the game page, confirm it loads, then kill the server."
+  ],
+  "acceptance_criteria": [
+    "app.py contains a /pacman route that renders pacman.html",
+    "templates/index.html nav contains a link to /pacman",
+    "templates/about.html nav contains a link to /pacman",
+    "server.py exists and uses only Python standard library",
+    "server.py serves files on port 8000",
+    "app.py has no syntax errors (python3 -c 'import ast; ast.parse(open(\"app.py\").read())')"
+  ],
+  "verification": [
+    "Run 'python3 -c \"import ast; ast.parse(open('app.py').read()); print('OK\")' to verify app.py syntax",
+    "Run 'grep pacman app.py' to verify route exists",
+    "Run 'grep pacman templates/index.html' to verify nav link",
+    "Run 'grep pacman templates/about.html' to verify nav link",
+    "Run 'python3 server.py &' then 'sleep 1 && curl -s http://localhost:8111/templates/pacman.html | head -5' then 'kill %1'"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
