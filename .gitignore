@@ -87,3 +87,9 @@ coverage/
 # Misc
 .cache/
 .temp/
+
+# SQLite database
+instance/
+
+# Frontend build output
+frontend/dist/
