@@ -87,3 +87,6 @@ coverage/
 # Misc
 .cache/
 .temp/
+
+# SQLite database
+instance/
