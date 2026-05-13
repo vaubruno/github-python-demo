@@ -248,8 +248,14 @@ class TestAuth:
 
 
 class TestFrontendServing:
-    def test_catch_all_no_frontend_built(self, client):
+    def test_catch_all_serves_index_html(self, client):
         response = client.get('/')
         assert response.status_code == 200
+        # If frontend is built, it serves the index.html
+        # If not built, it returns a JSON message
         data = response.get_json()
-        assert 'message' in data
+        if data is not None:
+            assert 'message' in data
+        else:
+            # Frontend is built, HTML is served
+            assert b'<!doctype html>' in response.data.lower() or b'<html' in response.data.lower()

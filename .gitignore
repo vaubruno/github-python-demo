@@ -90,3 +90,6 @@ coverage/
 
 # SQLite database
 instance/
+
+# Frontend build output
+frontend/dist/
