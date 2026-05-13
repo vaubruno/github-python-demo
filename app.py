@@ -1,3 +1,4 @@
+import hmac
 import os
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
@@ -50,7 +51,7 @@ def require_dj_password(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         password = request.headers.get('X-DJ-Password', '')
-        if password != DJ_PASSWORD:
+        if not hmac.compare_digest(password, DJ_PASSWORD):
             return jsonify({'error': 'Unauthorized'}), 401
         return f(*args, **kwargs)
     return decorated
@@ -72,11 +73,27 @@ def register_routes(application):
         if not artist or not song_name or tip_amount is None:
             return jsonify({'error': 'artist, song_name, and tip_amount are required'}), 400
 
+        try:
+            tip_amount_float = float(tip_amount)
+        except (TypeError, ValueError):
+            return jsonify({'error': 'tip_amount must be a number'}), 400
+
+        if tip_amount_float <= 0:
+            return jsonify({'error': 'tip_amount must be greater than 0'}), 400
+
+        if len(artist) > 200:
+            return jsonify({'error': 'artist must be 200 characters or less'}), 400
+        if len(song_name) > 200:
+            return jsonify({'error': 'song_name must be 200 characters or less'}), 400
+        requester_name = data.get('requester_name')
+        if requester_name and len(requester_name) > 100:
+            return jsonify({'error': 'requester_name must be 100 characters or less'}), 400
+
         song_request = SongRequest(
             artist=artist,
             song_name=song_name,
-            tip_amount=float(tip_amount),
-            requester_name=data.get('requester_name')
+            tip_amount=tip_amount_float,
+            requester_name=requester_name
         )
         db.session.add(song_request)
         db.session.commit()
@@ -163,7 +180,7 @@ def register_routes(application):
         if not data or 'password' not in data:
             return jsonify({'error': 'password is required'}), 400
 
-        if data['password'] == DJ_PASSWORD:
+        if hmac.compare_digest(data['password'], DJ_PASSWORD):
             return jsonify({'success': True})
         else:
             return jsonify({'success': False}), 401

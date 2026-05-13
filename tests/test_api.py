@@ -61,6 +61,61 @@ class TestCreateRequest:
                                content_type='application/json')
         assert response.status_code == 400
 
+    def test_create_request_negative_tip_amount(self, client):
+        response = client.post('/api/requests', json={
+            'artist': 'Daft Punk',
+            'song_name': 'Get Lucky',
+            'tip_amount': -5.0,
+            'requester_name': 'John'
+        })
+        assert response.status_code == 400
+        data = response.get_json()
+        assert 'tip_amount' in data['error']
+
+    def test_create_request_zero_tip_amount(self, client):
+        response = client.post('/api/requests', json={
+            'artist': 'Daft Punk',
+            'song_name': 'Get Lucky',
+            'tip_amount': 0,
+            'requester_name': 'John'
+        })
+        assert response.status_code == 400
+        data = response.get_json()
+        assert 'tip_amount' in data['error']
+
+    def test_create_request_overlength_artist(self, client):
+        response = client.post('/api/requests', json={
+            'artist': 'A' * 201,
+            'song_name': 'Get Lucky',
+            'tip_amount': 10.0,
+            'requester_name': 'John'
+        })
+        assert response.status_code == 400
+        data = response.get_json()
+        assert 'artist' in data['error']
+
+    def test_create_request_overlength_song_name(self, client):
+        response = client.post('/api/requests', json={
+            'artist': 'Daft Punk',
+            'song_name': 'S' * 201,
+            'tip_amount': 10.0,
+            'requester_name': 'John'
+        })
+        assert response.status_code == 400
+        data = response.get_json()
+        assert 'song_name' in data['error']
+
+    def test_create_request_overlength_requester_name(self, client):
+        response = client.post('/api/requests', json={
+            'artist': 'Daft Punk',
+            'song_name': 'Get Lucky',
+            'tip_amount': 10.0,
+            'requester_name': 'J' * 101
+        })
+        assert response.status_code == 400
+        data = response.get_json()
+        assert 'requester_name' in data['error']
+
 
 class TestListRequests:
     def test_list_requests_empty(self, client):
