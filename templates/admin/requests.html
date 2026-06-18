@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Requests - {{ event['name'] }}{% endblock %}
+
+{% block nav %}
+<nav>
+    <div class="nav-content">
+        <a href="{{ url_for('admin_dashboard') }}" class="brand">DJ Request</a>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_events') }}">Events</a>
+            <a href="{{ url_for('admin_providers') }}">Providers</a>
+            <a href="{{ url_for('admin_settings') }}">Settings</a>
+            <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline; margin: 0; padding: 0;">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" style="background: none; border: none; color: #ccc; cursor: pointer; font-size: 0.9rem; padding: 0; font-family: inherit; transition: color 0.2s;">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; flex-wrap: wrap; gap: 10px;">
+    <h1>{{ event['name'] }} - Requests</h1>
+    <a href="{{ url_for('admin_qr', event_id=event['id']) }}" class="btn btn-small btn-secondary">QR Code</a>
+</div>
+
+<div class="card">
+    {% if requests %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Song</th>
+                    <th>Artist</th>
+                    <th>Tip</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests %}
+                <tr>
+                    <td><strong>{{ req['song_title'] }}</strong></td>
+                    <td>{{ req['artist'] }}</td>
+                    <td>${{ "%.2f"|format(req['tip_amount']) }}</td>
+                    <td>
+                        <span class="status-badge status-{{ req['status'] }}">{{ req['status']|capitalize }}</span>
+                    </td>
+                    <td style="font-size: 0.8rem; color: #888;">{{ req['created_at'] }}</td>
+                    <td>
+                        {% if req['status'] == 'pending' %}
+                        <div class="actions">
+                            <form method="POST" action="{{ url_for('mark_played', request_id=req['id']) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-small btn-success">Played</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('dismiss_request', request_id=req['id']) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-small btn-danger">Dismiss</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>No requests yet for this event.</p>
+            <p style="margin-top: 10px; font-size: 0.85rem;">Share the QR code to start receiving requests!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Request a Song - {{ dj_name }}{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-top: 20px;">
+    <div style="text-align: center; margin-bottom: 25px;">
+        <h1 style="color: #e94560;">{{ dj_name }}</h1>
+        <h2 style="color: #ccc; font-weight: normal;">{{ event['name'] }}</h2>
+    </div>
+
+    {% if providers %}
+    <div style="margin-bottom: 25px;">
+        <h3>Send your tip to:</h3>
+        <p style="color: #ccc; font-size: 0.85rem; margin-bottom: 10px;">
+            Minimum tip: <strong style="color: #e94560;">${{ "%.2f"|format(min_tip_amount|float) }}</strong>
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            {% for provider in providers %}
+                <div class="provider-badge">
+                    <span class="name">{{ provider['name'] }}</span>
+                    <span class="handle">{{ provider['handle'] }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('public_submit_request', event_id=event['id']) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="song_title">Song Title</label>
+            <input type="text" id="song_title" name="song_title" placeholder="What song do you want to hear?" value="{{ song_title|default('', true) }}" required maxlength="200">
+        </div>
+
+        <div class="form-group">
+            <label for="artist">Artist</label>
+            <input type="text" id="artist" name="artist" placeholder="Who performs this song?" value="{{ artist|default('', true) }}" required maxlength="200">
+        </div>
+
+        <div class="form-group">
+            <label for="tip_amount">Tip Amount ($)</label>
+            <input type="number" id="tip_amount" name="tip_amount" value="{{ tip_amount|default(min_tip_amount, true) }}" step="0.50" min="{{ min_tip_amount }}" required>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="tip_confirmed" name="tip_confirmed" value="1" required>
+            <label for="tip_confirmed">
+                I confirm that I have sent the tip amount shown above to one of the payment providers listed.
+            </label>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%;">Submit Request</button>
+    </form>
+</div>
+{% endblock %}

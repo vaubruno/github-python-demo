@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ dj_name }}{% endblock %}
+
+{% block nav %}
+<nav>
+    <div class="nav-content">
+        <a href="{{ url_for('admin_dashboard') }}" class="brand">{{ dj_name }}</a>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_events') }}">Events</a>
+            <a href="{{ url_for('admin_providers') }}">Providers</a>
+            <a href="{{ url_for('admin_settings') }}">Settings</a>
+            <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline; margin: 0; padding: 0;">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" style="background: none; border: none; color: #ccc; cursor: pointer; font-size: 0.9rem; padding: 0; font-family: inherit; transition: color 0.2s;">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<h1 style="margin-top: 20px;">Dashboard</h1>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px;">
+    <div class="card" style="text-align: center;">
+        <h3 style="color: #e94560; font-size: 2rem;">{{ events|length }}</h3>
+        <p style="color: #ccc;">Total Events</p>
+    </div>
+    <div class="card" style="text-align: center;">
+        <h3 style="color: #f1c40f; font-size: 2rem;">{{ pending_requests }}</h3>
+        <p style="color: #ccc;">Pending Requests</p>
+    </div>
+    <div class="card" style="text-align: center;">
+        <h3 style="color: #2ecc71; font-size: 2rem;">{{ total_requests }}</h3>
+        <p style="color: #ccc;">Total Requests</p>
+    </div>
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h2>Recent Events</h2>
+        <a href="{{ url_for('admin_events') }}" class="btn btn-small">Manage Events</a>
+    </div>
+
+    {% if events %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events[:5] %}
+                <tr>
+                    <td>{{ event['name'] }}</td>
+                    <td>{{ event['date'] }}</td>
+                    <td>
+                        {% if event['active'] %}
+                            <span class="status-badge status-played">Active</span>
+                        {% else %}
+                            <span class="status-badge status-dismissed">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{{ url_for('admin_requests', event_id=event['id']) }}" class="btn btn-small btn-secondary">Requests</a>
+                            <a href="{{ url_for('admin_qr', event_id=event['id']) }}" class="btn btn-small btn-secondary">QR</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>No events yet. Create your first event to get started!</p>
+            <a href="{{ url_for('admin_events') }}" class="btn" style="margin-top: 15px;">Create Event</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
