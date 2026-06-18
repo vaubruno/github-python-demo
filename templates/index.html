@@ -1,38 +1,11 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{{ title }}</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            line-height: 1.6;
-        }
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-        }
-        nav {
-            margin-bottom: 20px;
-        }
-        nav a {
-            margin-right: 15px;
-            text-decoration: none;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <nav>
-            <a href="/">Home</a>
-            <a href="/about">About</a>
-        </nav>
-        <h1>Welcome to Flask</h1>
-        <p>This is a simple Flask application.</p>
-    </div>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}{{ dj_name }} - DJ Request{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; margin-top: 40px;">
+    <h1>{{ dj_name }}</h1>
+    <p style="color: #ccc; margin: 20px 0;">Song Request System</p>
+    <a href="{{ url_for('admin_login') }}" class="btn">Admin Login</a>
+</div>
+{% endblock %}

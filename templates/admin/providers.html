@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Providers - DJ Request{% endblock %}
+
+{% block nav %}
+<nav>
+    <div class="nav-content">
+        <a href="{{ url_for('admin_dashboard') }}" class="brand">DJ Request</a>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_events') }}">Events</a>
+            <a href="{{ url_for('admin_providers') }}">Providers</a>
+            <a href="{{ url_for('admin_settings') }}">Settings</a>
+            <a href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<h1 style="margin-top: 20px;">Payment Providers</h1>
+
+<div class="card">
+    <h2>Add Provider</h2>
+    <form method="POST" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+        <input type="hidden" name="action" value="add">
+        <div class="form-group" style="flex: 1; min-width: 150px;">
+            <label for="name">Provider Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Venmo, CashApp, Zelle" required>
+        </div>
+        <div class="form-group" style="flex: 1; min-width: 150px;">
+            <label for="handle">Your Handle/Username</label>
+            <input type="text" id="handle" name="handle" placeholder="e.g. @djawesome" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 18px;">
+            <button type="submit" class="btn">Add</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Your Providers</h2>
+    {% if providers %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Provider</th>
+                    <th>Handle</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for provider in providers %}
+                <tr>
+                    <td><strong>{{ provider['name'] }}</strong></td>
+                    <td>{{ provider['handle'] }}</td>
+                    <td>
+                        {% if provider['enabled'] %}
+                            <span class="status-badge status-played">Enabled</span>
+                        {% else %}
+                            <span class="status-badge status-dismissed">Disabled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <form method="POST" style="display: inline;">
+                                <input type="hidden" name="action" value="toggle">
+                                <input type="hidden" name="provider_id" value="{{ provider['id'] }}">
+                                <button type="submit" class="btn btn-small btn-secondary">
+                                    {{ 'Disable' if provider['enabled'] else 'Enable' }}
+                                </button>
+                            </form>
+                            <form method="POST" style="display: inline;">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="provider_id" value="{{ provider['id'] }}">
+                                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>No payment providers configured yet. Add one above!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

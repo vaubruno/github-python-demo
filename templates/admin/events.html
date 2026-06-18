@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Events - DJ Request{% endblock %}
+
+{% block nav %}
+<nav>
+    <div class="nav-content">
+        <a href="{{ url_for('admin_dashboard') }}" class="brand">DJ Request</a>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_events') }}">Events</a>
+            <a href="{{ url_for('admin_providers') }}">Providers</a>
+            <a href="{{ url_for('admin_settings') }}">Settings</a>
+            <a href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<h1 style="margin-top: 20px;">Events</h1>
+
+<div class="card">
+    <h2>Create New Event</h2>
+    <form method="POST" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+        <input type="hidden" name="action" value="create">
+        <div class="form-group" style="flex: 1; min-width: 150px;">
+            <label for="name">Event Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Friday Night at Club X" required>
+        </div>
+        <div class="form-group" style="flex: 1; min-width: 150px;">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 18px;">
+            <button type="submit" class="btn">Create</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Your Events</h2>
+    {% if events %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td><strong>{{ event['name'] }}</strong></td>
+                    <td>{{ event['date'] }}</td>
+                    <td>
+                        {% if event['active'] %}
+                            <span class="status-badge status-played">Active</span>
+                        {% else %}
+                            <span class="status-badge status-dismissed">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{{ url_for('admin_requests', event_id=event['id']) }}" class="btn btn-small btn-secondary">Requests</a>
+                            <a href="{{ url_for('admin_qr', event_id=event['id']) }}" class="btn btn-small btn-secondary">QR Code</a>
+                            <form method="POST" style="display: inline;">
+                                <input type="hidden" name="action" value="toggle">
+                                <input type="hidden" name="event_id" value="{{ event['id'] }}">
+                                <button type="submit" class="btn btn-small btn-secondary">
+                                    {{ 'Deactivate' if event['active'] else 'Activate' }}
+                                </button>
+                            </form>
+                            <form method="POST" style="display: inline;">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="event_id" value="{{ event['id'] }}">
+                                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <p>No events yet. Create your first event above!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - DJ Request{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 60px auto;">
+    <h1 style="text-align: center;">Admin Login</h1>
+    <p style="color: #ccc; text-align: center; margin-bottom: 25px;">Enter your password to continue.</p>
+
+    <form method="POST">
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter admin password" required autofocus>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%;">Login</button>
+    </form>
+</div>
+{% endblock %}
