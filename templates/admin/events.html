@@ -11,7 +11,10 @@
             <a href="{{ url_for('admin_events') }}">Events</a>
             <a href="{{ url_for('admin_providers') }}">Providers</a>
             <a href="{{ url_for('admin_settings') }}">Settings</a>
-            <a href="{{ url_for('admin_logout') }}">Logout</a>
+            <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline; margin: 0; padding: 0;">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" style="background: none; border: none; color: #ccc; cursor: pointer; font-size: 0.9rem; padding: 0; font-family: inherit; transition: color 0.2s;">Logout</button>
+            </form>
         </div>
     </div>
 </nav>
@@ -24,9 +27,10 @@
     <h2>Create New Event</h2>
     <form method="POST" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
         <input type="hidden" name="action" value="create">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="form-group" style="flex: 1; min-width: 150px;">
             <label for="name">Event Name</label>
-            <input type="text" id="name" name="name" placeholder="e.g. Friday Night at Club X" required>
+            <input type="text" id="name" name="name" placeholder="e.g. Friday Night at Club X" required maxlength="200">
         </div>
         <div class="form-group" style="flex: 1; min-width: 150px;">
             <label for="date">Date</label>
@@ -69,6 +73,7 @@
                             <form method="POST" style="display: inline;">
                                 <input type="hidden" name="action" value="toggle">
                                 <input type="hidden" name="event_id" value="{{ event['id'] }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-small btn-secondary">
                                     {{ 'Deactivate' if event['active'] else 'Activate' }}
                                 </button>
@@ -76,6 +81,7 @@
                             <form method="POST" style="display: inline;">
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="event_id" value="{{ event['id'] }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-small btn-danger">Delete</button>
                             </form>
                         </div>

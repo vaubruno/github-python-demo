@@ -11,7 +11,10 @@
             <a href="{{ url_for('admin_events') }}">Events</a>
             <a href="{{ url_for('admin_providers') }}">Providers</a>
             <a href="{{ url_for('admin_settings') }}">Settings</a>
-            <a href="{{ url_for('admin_logout') }}">Logout</a>
+            <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline; margin: 0; padding: 0;">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" style="background: none; border: none; color: #ccc; cursor: pointer; font-size: 0.9rem; padding: 0; font-family: inherit; transition: color 0.2s;">Logout</button>
+            </form>
         </div>
     </div>
 </nav>
@@ -50,9 +53,11 @@
                         {% if req['status'] == 'pending' %}
                         <div class="actions">
                             <form method="POST" action="{{ url_for('mark_played', request_id=req['id']) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-small btn-success">Played</button>
                             </form>
                             <form method="POST" action="{{ url_for('dismiss_request', request_id=req['id']) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-small btn-danger">Dismiss</button>
                             </form>
                         </div>

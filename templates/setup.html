@@ -8,9 +8,10 @@
     <p style="color: #ccc; margin-bottom: 25px;">Configure your DJ Request system to start accepting song requests.</p>
 
     <form method="POST">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
             <label for="dj_name">DJ Name / Brand</label>
-            <input type="text" id="dj_name" name="dj_name" placeholder="DJ Awesome" required>
+            <input type="text" id="dj_name" name="dj_name" placeholder="DJ Awesome" required maxlength="100">
         </div>
 
         <div class="form-group">

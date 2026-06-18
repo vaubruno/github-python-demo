@@ -1,30 +1,68 @@
 import os
 import io
 import sqlite3
-import hashlib
 import secrets
 from datetime import datetime
 from functools import wraps
 
 from flask import (
     Flask, render_template, request, redirect, url_for,
-    session, flash, send_file, abort
+    session, flash, send_file, abort, g
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 import qrcode
 
-app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', secrets.token_hex(32))
+# --- Input length limits ---
+MAX_DJ_NAME_LENGTH = 100
+MAX_SONG_TITLE_LENGTH = 200
+MAX_ARTIST_LENGTH = 200
+MAX_PROVIDER_NAME_LENGTH = 50
+MAX_PROVIDER_HANDLE_LENGTH = 100
+MAX_EVENT_NAME_LENGTH = 200
 
-DATABASE = os.path.join(app.instance_path, 'djrequests.db')
+app = Flask(__name__)
+
+# --- Stable secret key (Issue #1) ---
+# Use SECRET_KEY env var if available; otherwise generate one and persist it to a file
+# so sessions survive restarts and are consistent across workers.
+SECRET_KEY_FILE = os.path.join(app.instance_path, '.flask_secret_key')
+
+
+def _get_stable_secret_key():
+    """Get or create a stable secret key persisted to disk."""
+    env_key = os.environ.get('SECRET_KEY')
+    if env_key:
+        return env_key
+    os.makedirs(app.instance_path, exist_ok=True)
+    if os.path.exists(SECRET_KEY_FILE):
+        with open(SECRET_KEY_FILE, 'r') as f:
+            return f.read().strip()
+    key = secrets.token_hex(32)
+    with open(SECRET_KEY_FILE, 'w') as f:
+        f.write(key)
+    return key
+
+
+app.secret_key = _get_stable_secret_key()
 
 
 def get_db():
-    """Get a database connection."""
-    db = sqlite3.connect(DATABASE)
-    db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys = ON")
-    return db
+    """Get a database connection, storing it on Flask's g object for teardown."""
+    if 'db' not in g:
+        db_path = app.config.get('DATABASE',
+                                 os.path.join(app.instance_path, 'djrequests.db'))
+        g.db = sqlite3.connect(db_path)
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+
+@app.teardown_appcontext
+def close_db(exception):
+    """Close the database connection at end of request (Issue #2)."""
+    db = g.pop('db', None)
+    if db is not None:
+        db.close()
 
 
 def init_db():
@@ -61,14 +99,12 @@ def init_db():
         );
     ''')
     db.commit()
-    db.close()
 
 
 def get_setting(key, default=None):
     """Get a setting value from the database."""
     db = get_db()
     row = db.execute('SELECT value FROM settings WHERE key = ?', (key,)).fetchone()
-    db.close()
     if row:
         return row['value']
     return default
@@ -82,12 +118,31 @@ def set_setting(key, value):
         (key, value)
     )
     db.commit()
-    db.close()
 
 
 def is_setup_complete():
     """Check if initial setup has been completed."""
     return get_setting('admin_password_hash') is not None
+
+
+# --- CSRF Protection (Issue #3) ---
+
+def generate_csrf_token():
+    """Generate and store a CSRF token in the session."""
+    if '_csrf_token' not in session:
+        session['_csrf_token'] = secrets.token_hex(32)
+    return session['_csrf_token']
+
+
+def validate_csrf_token():
+    """Validate CSRF token from form data against session."""
+    token = request.form.get('_csrf_token', '')
+    if not token or token != session.get('_csrf_token'):
+        abort(403)
+
+
+# Make csrf_token available in all templates
+app.jinja_env.globals['csrf_token'] = generate_csrf_token
 
 
 def login_required(f):
@@ -119,7 +174,8 @@ def setup():
         return redirect(url_for('admin_dashboard'))
 
     if request.method == 'POST':
-        dj_name = request.form.get('dj_name', '').strip()
+        validate_csrf_token()
+        dj_name = request.form.get('dj_name', '').strip()[:MAX_DJ_NAME_LENGTH]
         password = request.form.get('password', '').strip()
         confirm_password = request.form.get('confirm_password', '').strip()
         min_tip = request.form.get('min_tip_amount', '5.00').strip()
@@ -176,6 +232,7 @@ def admin_login():
         return redirect(url_for('admin_dashboard'))
 
     if request.method == 'POST':
+        validate_csrf_token()
         password = request.form.get('password', '')
         stored_hash = get_setting('admin_password_hash')
         if stored_hash and check_password_hash(stored_hash, password):
@@ -188,9 +245,10 @@ def admin_login():
     return render_template('admin/login.html')
 
 
-@app.route('/admin/logout')
+@app.route('/admin/logout', methods=['POST'])
 def admin_logout():
-    """Admin logout."""
+    """Admin logout (POST only - Issue #4)."""
+    validate_csrf_token()
     session.pop('admin_logged_in', None)
     flash('Logged out.', 'success')
     return redirect(url_for('admin_login'))
@@ -209,7 +267,6 @@ def admin_dashboard():
     pending_requests = db.execute(
         "SELECT COUNT(*) as cnt FROM requests WHERE status = 'pending'"
     ).fetchone()['cnt']
-    db.close()
 
     dj_name = get_setting('dj_name', 'DJ')
     return render_template(
@@ -229,7 +286,8 @@ def admin_dashboard():
 def admin_settings():
     """Admin settings page."""
     if request.method == 'POST':
-        dj_name = request.form.get('dj_name', '').strip()
+        validate_csrf_token()
+        dj_name = request.form.get('dj_name', '').strip()[:MAX_DJ_NAME_LENGTH]
         min_tip = request.form.get('min_tip_amount', '5.00').strip()
         new_password = request.form.get('new_password', '').strip()
         confirm_password = request.form.get('confirm_password', '').strip()
@@ -272,14 +330,14 @@ def admin_settings():
 @login_required
 def admin_providers():
     """Manage payment providers."""
-    db = get_db()
-
     if request.method == 'POST':
+        validate_csrf_token()
+        db = get_db()
         action = request.form.get('action')
 
         if action == 'add':
-            name = request.form.get('name', '').strip()
-            handle = request.form.get('handle', '').strip()
+            name = request.form.get('name', '').strip()[:MAX_PROVIDER_NAME_LENGTH]
+            handle = request.form.get('handle', '').strip()[:MAX_PROVIDER_HANDLE_LENGTH]
             if name and handle:
                 db.execute(
                     'INSERT INTO payment_providers (name, handle, enabled) VALUES (?, ?, 1)',
@@ -307,11 +365,10 @@ def admin_providers():
                 db.commit()
                 flash('Provider updated.', 'success')
 
-        db.close()
         return redirect(url_for('admin_providers'))
 
+    db = get_db()
     providers = db.execute('SELECT * FROM payment_providers ORDER BY name').fetchall()
-    db.close()
     return render_template('admin/providers.html', providers=providers)
 
 
@@ -322,13 +379,13 @@ def admin_providers():
 @login_required
 def admin_events():
     """Manage events."""
-    db = get_db()
-
     if request.method == 'POST':
+        validate_csrf_token()
+        db = get_db()
         action = request.form.get('action')
 
         if action == 'create':
-            name = request.form.get('name', '').strip()
+            name = request.form.get('name', '').strip()[:MAX_EVENT_NAME_LENGTH]
             date = request.form.get('date', '').strip()
             if name and date:
                 db.execute(
@@ -358,11 +415,10 @@ def admin_events():
                 db.commit()
                 flash('Event deleted.', 'success')
 
-        db.close()
         return redirect(url_for('admin_events'))
 
+    db = get_db()
     events = db.execute('SELECT * FROM events ORDER BY created_at DESC').fetchall()
-    db.close()
     return render_template('admin/events.html', events=events)
 
 
@@ -376,14 +432,12 @@ def admin_requests(event_id):
     db = get_db()
     event = db.execute('SELECT * FROM events WHERE id = ?', (event_id,)).fetchone()
     if not event:
-        db.close()
         abort(404)
 
     requests_list = db.execute(
         'SELECT * FROM requests WHERE event_id = ? ORDER BY created_at DESC',
         (event_id,)
     ).fetchall()
-    db.close()
     return render_template(
         'admin/requests.html',
         event=event,
@@ -396,15 +450,14 @@ def admin_requests(event_id):
 @login_required
 def mark_played(request_id):
     """Mark a request as played."""
+    validate_csrf_token()
     db = get_db()
     req = db.execute('SELECT * FROM requests WHERE id = ?', (request_id,)).fetchone()
     if not req:
-        db.close()
         abort(404)
     db.execute("UPDATE requests SET status = 'played' WHERE id = ?", (request_id,))
     db.commit()
     event_id = req['event_id']
-    db.close()
     flash('Request marked as played!', 'success')
     return redirect(url_for('admin_requests', event_id=event_id))
 
@@ -414,15 +467,14 @@ def mark_played(request_id):
 @login_required
 def dismiss_request(request_id):
     """Dismiss a request."""
+    validate_csrf_token()
     db = get_db()
     req = db.execute('SELECT * FROM requests WHERE id = ?', (request_id,)).fetchone()
     if not req:
-        db.close()
         abort(404)
     db.execute("UPDATE requests SET status = 'dismissed' WHERE id = ?", (request_id,))
     db.commit()
     event_id = req['event_id']
-    db.close()
     flash('Request dismissed.', 'success')
     return redirect(url_for('admin_requests', event_id=event_id))
 
@@ -437,9 +489,7 @@ def admin_qr(event_id):
     db = get_db()
     event = db.execute('SELECT * FROM events WHERE id = ?', (event_id,)).fetchone()
     if not event:
-        db.close()
         abort(404)
-    db.close()
 
     public_url = url_for('public_event', event_id=event_id, _external=True)
     return render_template('admin/qr.html', event=event, public_url=public_url)
@@ -453,9 +503,7 @@ def admin_qr_download(event_id):
     db = get_db()
     event = db.execute('SELECT * FROM events WHERE id = ?', (event_id,)).fetchone()
     if not event:
-        db.close()
         abort(404)
-    db.close()
 
     public_url = url_for('public_event', event_id=event_id, _external=True)
 
@@ -487,13 +535,11 @@ def public_event(event_id):
     db = get_db()
     event = db.execute('SELECT * FROM events WHERE id = ? AND active = 1', (event_id,)).fetchone()
     if not event:
-        db.close()
         abort(404)
 
     providers = db.execute(
         'SELECT * FROM payment_providers WHERE enabled = 1 ORDER BY name'
     ).fetchall()
-    db.close()
 
     dj_name = get_setting('dj_name', 'DJ')
     min_tip_amount = get_setting('min_tip_amount', '5.00')
@@ -513,14 +559,16 @@ def public_submit_request(event_id):
     if not is_setup_complete():
         abort(404)
 
+    validate_csrf_token()
+
     db = get_db()
     event = db.execute('SELECT * FROM events WHERE id = ? AND active = 1', (event_id,)).fetchone()
     if not event:
-        db.close()
         abort(404)
 
-    song_title = request.form.get('song_title', '').strip()
-    artist = request.form.get('artist', '').strip()
+    # Apply length limits (Issue #5)
+    song_title = request.form.get('song_title', '').strip()[:MAX_SONG_TITLE_LENGTH]
+    artist = request.form.get('artist', '').strip()[:MAX_ARTIST_LENGTH]
     tip_amount = request.form.get('tip_amount', '0').strip()
     tip_confirmed = request.form.get('tip_confirmed')
 
@@ -546,7 +594,6 @@ def public_submit_request(event_id):
         providers = db.execute(
             'SELECT * FROM payment_providers WHERE enabled = 1 ORDER BY name'
         ).fetchall()
-        db.close()
         dj_name = get_setting('dj_name', 'DJ')
         min_tip_amount = get_setting('min_tip_amount', '5.00')
         for error in errors:
@@ -567,7 +614,6 @@ def public_submit_request(event_id):
         (event_id, song_title, artist, tip_val, 'pending')
     )
     db.commit()
-    db.close()
 
     dj_name = get_setting('dj_name', 'DJ')
     return render_template('public/success.html', event=event, dj_name=dj_name)

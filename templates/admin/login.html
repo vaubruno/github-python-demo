@@ -8,6 +8,7 @@
     <p style="color: #ccc; text-align: center; margin-bottom: 25px;">Enter your password to continue.</p>
 
     <form method="POST">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
             <label for="password">Password</label>
             <input type="password" id="password" name="password" placeholder="Enter admin password" required autofocus>
